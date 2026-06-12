@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>5 Million Dots (Scaled to 50,000)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+  <style>
+    body { margin: 0; background: #fff; display: flex; justify-content: center; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <script>
+    let usMap;
+    const totalDots = 50000; // You can scale this up once it works
+    let dots = [];
+
+    function setup() {
+      // Load the image with an error callback function
+      loadImage("us_mask.png", img => {
+        usMap = img;
+        createCanvas(usMap.width, usMap.height);
+        usMap.loadPixels();
+
+        let attempts = 0;
+        while (dots.length < totalDots && attempts < totalDots * 10) {
+          let x = floor(random(width));
+          let y = floor(random(height));
+          let idx = 4 * (y * width + x);
+          let r = usMap.pixels[idx];
+          let g = usMap.pixels[idx + 1];
+          let b = usMap.pixels[idx + 2];
+
+          // Match the purple shade — tweak range if needed
+          if (r < 100 && g < 100 && b > 100) {
+            dots.push({ x, y });
+          }
+
+          attempts++;
+        }
+
+        noLoop();
+        draw(); // Force one-time render
+      }, () => {
+        // This callback will be executed if the image fails to load
+        console.error("Error loading the image. Please check the image path.");
+      });
+    }
+
+    function draw() {
+      background(255);
+      stroke(0);
+      strokeWeight(0.5); // Dot size
+
+      for (let pt of dots) {
+        point(pt.x, pt.y);
+      }
+    }
+  </script>
+</body>
+</html>
